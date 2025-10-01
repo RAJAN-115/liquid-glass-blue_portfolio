@@ -1,5 +1,4 @@
 'use client';
-
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Typography } from '@/components/ui/typography';
@@ -9,6 +8,12 @@ import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+
+// --- Blue Glass Colors ---
+const glassBg = 'bg-[rgba(59,130,246,0.14)]'; // Tailwind, blue glass
+const glassBorder = 'border border-blue-300/40';
+const glassShadow = 'shadow-xl';
+const blur = 'backdrop-blur-xl';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -30,12 +35,10 @@ export function Navbar() {
   const handleScroll = useCallback(() => {
     setScrolled(window.scrollY > 10);
   }, []);
-
   useEffect(() => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
-
   // Close menu when route changes
   useEffect(() => {
     setIsOpen(false);
@@ -43,125 +46,107 @@ export function Navbar() {
 
   return (
     <>
-      <motion.header
+      <motion.nav
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         className={cn(
-          'sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-all duration-200',
-          scrolled && 'shadow-sm'
+          `sticky top-0 z-50 w-full ${glassBg} ${blur} ${glassBorder} ${glassShadow} transition-all duration-200 backdrop-saturate-200`,
+          scrolled && 'shadow-2xl'
         )}
       >
-        <div className="container flex h-16 items-center justify-between">
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2"
-          >
-            <Link href="/" className="flex items-center gap-2">
-              <Typography variant="h6" className="font-bold">
-                Rajan
-                <span className="bg-gradient-to-r from-purple-400 to-purple-600 bg-clip-text text-transparent">
-                  Portfolio
-                </span>
-              </Typography>
-              <Typography variant="mutedText" className="hidden sm:block">
-                AI-Powered Portfolio
-              </Typography>
-            </Link>
-          </motion.div>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+        <div className="flex items-center justify-between px-4 py-2">
+          {/* Brand/Logo area */}
+          <div className="flex items-center gap-2 font-bold text-lg tracking-tight text-blue-700 select-none">
+            <span className="rounded-lg px-2 py-1 bg-blue-300/30 shadow border border-blue-400/30">
+              Rajan
+            </span>
+            <span className="opacity-80">Portfolio</span>
+          </div>
+          <div className="hidden md:flex gap-5 items-center">
             {routes.map(route => (
-              <motion.div key={route.href} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button
-                  variant="ghost"
-                  asChild
-                  className={cn(
-                    'text-sm font-medium transition-colors hover:text-primary relative',
-                    pathname === route.href
-                      ? 'text-foreground after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-primary'
-                      : 'text-muted-foreground'
-                  )}
-                >
-                  <Link href={route.href}>{route.label}</Link>
-                </Button>
-              </motion.div>
+              <Link
+                href={route.href}
+                key={route.href}
+                className={cn(
+                  'px-3 py-1 rounded-lg transition text-sm font-semibold',
+                  pathname === route.href
+                    ? 'bg-blue-400/30 text-blue-900 font-bold shadow'
+                    : 'hover:bg-blue-300/30 hover:text-blue-700'
+                )}
+              >
+                {route.label}
+              </Link>
             ))}
-          </nav>
-
-          <div className="flex items-center gap-4">
-            <ThemeToggle />
-            {/* Mobile Menu Button */}
+          </div>
+          <ThemeToggle />
+          {/* Mobile menu */}
+          <div className="md:hidden">
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
-              onClick={() => setIsOpen(!isOpen)}
+              aria-label="Menu"
+              onClick={() => setIsOpen(true)}
+              className="rounded-full bg-blue-300/30 border border-blue-300/40 shadow-lg"
             >
-              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <Menu />
             </Button>
           </div>
         </div>
-      </motion.header>
-
-      {/* Mobile Navigation Overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 md:hidden"
-              onClick={() => setIsOpen(false)}
-            />
-            {/* Slide-out Menu */}
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-              className="fixed right-0 top-0 h-full w-[280px] bg-background border-l z-50 md:hidden"
-            >
-              <div className="flex flex-col h-full">
-                <div className="p-4 border-b">
-                  <Typography variant="h6" className="font-bold">
-                    Menu
-                  </Typography>
+        {/* Mobile navigation overlay */}
+        <AnimatePresence>
+          {isOpen && (
+            <>
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className={`${glassBg} ${blur} fixed inset-0 z-40`}
+                onClick={() => setIsOpen(false)}
+              />
+              {/* Slide-out Menu */}
+              <motion.div
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+                className={`fixed right-0 top-0 h-full w-[280px] ${glassBg} ${glassBorder} ${blur} z-50 flex flex-col gap-3 p-6`}
+              >
+                <div className="flex justify-between items-center mb-4">
+                  <span className="font-bold text-blue-600">Menu</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Close Menu"
+                    onClick={() => setIsOpen(false)}
+                    className="rounded-full bg-blue-300/30 border border-blue-300/40 shadow"
+                  >
+                    <X />
+                  </Button>
                 </div>
-                <nav className="flex-1 overflow-y-auto p-4">
-                  <div className="flex flex-col gap-2">
-                    {routes.map(route => (
-                      <motion.div
-                        key={route.href}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                      >
-                        <Button
-                          variant="ghost"
-                          asChild
-                          className={cn(
-                            'w-full justify-start text-sm font-medium transition-colors hover:text-primary relative',
-                            pathname === route.href
-                              ? 'text-foreground after:absolute after:left-0 after:top-0 after:h-full after:w-[2px] after:bg-primary'
-                              : 'text-muted-foreground'
-                          )}
-                        >
-                          <Link href={route.href}>{route.label}</Link>
-                        </Button>
-                      </motion.div>
-                    ))}
-                  </div>
-                </nav>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+                <div className="flex flex-col gap-2">
+                  {routes.map(route => (
+                    <Link
+                      href={route.href}
+                      key={route.href}
+                      className={cn(
+                        'px-3 py-2 rounded-lg font-bold text-blue-900 hover:bg-blue-300/30',
+                        pathname === route.href && 'bg-blue-300/50 border-blue-400 text-blue-700'
+                      )}
+                      onClick={() => setIsOpen(false)}
+                    >
+                      {route.label}
+                    </Link>
+                  ))}
+                </div>
+                <ThemeToggle />
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+      </motion.nav>
     </>
   );
 }
